@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Pasal Reviews</title>
+<meta name="description" content="Read real customer reviews and share your experience with Premium Pasal.">
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+:root{--bg:#08090d;--card:#11131a;--card2:#151821;--line:rgba(255,255,255,.09);--text:#f7f7f9;--muted:#8d96a7;--gold:#f3b62d;--gold2:#c98512;--green:#38d996}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 15% 10%,rgba(243,182,45,.13),transparent 28%),radial-gradient(circle at 85% 25%,rgba(116,80,255,.10),transparent 28%),radial-gradient(circle at 50% 100%,rgba(0,210,180,.06),transparent 28%)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.035;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:42px 42px}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.wrap{width:min(1120px,calc(100% - 30px));margin:auto}
+.nav{position:sticky;top:0;z-index:20;background:rgba(8,9,13,.76);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.navin{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:11px}.brandmark{width:43px;height:43px;border-radius:13px;overflow:hidden;background:linear-gradient(135deg,#ffe69a,#f3b62d,#b97509);display:grid;place-items:center;color:#19140a;font-weight:900}
+.brandmark img{width:100%;height:100%;object-fit:cover}.brandname{font-weight:800;font-size:14px}.tag{font-size:8px;color:#697385;letter-spacing:1.8px;text-transform:uppercase;margin-top:3px}
+.navbtn{border:1px solid var(--line);background:rgba(255,255,255,.035);color:#c9ced7;padding:10px 13px;border-radius:11px;font-size:10px;font-weight:700}
+.hero{padding:82px 0 65px;text-align:center}.eyebrow{display:inline-flex;padding:8px 12px;border:1px solid rgba(243,182,45,.18);background:rgba(243,182,45,.07);border-radius:999px;color:#f5d57f;font-size:9px;font-weight:800;letter-spacing:1px}
+.hero h1{margin:20px auto 0;max-width:800px;font-size:clamp(42px,8vw,82px);line-height:.98;letter-spacing:-4px}
+.gold{background:linear-gradient(135deg,#fff0ae,#f3b62d,#b97509);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{max-width:650px;margin:20px auto 0;color:var(--muted);font-size:13px;line-height:1.8}
+.heroactions{margin-top:28px;display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.primary,.secondary{border-radius:12px;padding:12px 17px;font-size:10px;font-weight:800}.primary{border:0;background:linear-gradient(135deg,#ffe49b,#f3b62d,#c98512);color:#17130a}.secondary{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#d5d9e1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}.stat{padding:20px;border:1px solid var(--line);border-radius:19px;background:rgba(255,255,255,.035);text-align:center}.num{font-size:27px;font-weight:800}.label{margin-top:5px;color:#697385;font-size:9px;text-transform:uppercase;letter-spacing:1px}
+.section{padding:24px 0 70px}.sectionhead{text-align:center;margin-bottom:24px}.sectionhead h2{font-size:30px;margin:0;letter-spacing:-1px}.sectionhead p{font-size:11px;color:#6f7888;line-height:1.7;margin:8px auto 0;max-width:540px}
+.filters{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:15px}.search{width:270px;border:1px solid var(--line);background:var(--card);color:#fff;border-radius:11px;padding:11px 12px;font-size:10px;outline:0}.search:focus{border-color:rgba(243,182,45,.4)}
+.ratingfilter{display:flex;gap:6px}.filter{border:1px solid var(--line);background:var(--card);color:#9da6b5;border-radius:10px;padding:9px 10px;font-size:9px}.filter.active{color:#17130a;background:var(--gold);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.review{border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018));border-radius:21px;padding:19px;transition:.25s}.review:hover{transform:translateY(-3px);border-color:rgba(243,182,45,.23)}
+.rtop{display:flex;justify-content:space-between;gap:10px}.person{display:flex;gap:10px;align-items:center}.avatar{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#ffe69a,#d89416);color:#17130a;font-weight:800;font-size:12px}.name{font-size:11px;font-weight:800}.date{margin-top:3px;font-size:8px;color:#626d7d}.stars{margin-top:14px;color:var(--gold);letter-spacing:2px;font-size:13px}.message{margin-top:11px;color:#b7bfcc;font-size:11px;line-height:1.8}.reply{margin-top:13px;border-left:2px solid var(--gold);padding:9px 11px;background:rgba(243,182,45,.045);border-radius:0 10px 10px 0;color:#8e98a8;font-size:9px;line-height:1.6}.reply b{color:#e5c46c}
+.empty{grid-column:1/-1;text-align:center;padding:55px 15px;color:#677182}.empty strong{display:block;color:#9aa3b2;margin-bottom:6px}.empty small{font-size:10px}
+.formbox{max-width:720px;margin:0 auto;border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:25px;padding:25px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}.field label{font-size:9px;font-weight:800;color:#717b8c;text-transform:uppercase;letter-spacing:.8px}.input,.textarea{width:100%;border:1px solid var(--line);background:#0d0f14;color:#fff;border-radius:12px;padding:12px;outline:0;font-size:11px}.textarea{min-height:125px;resize:vertical}.input:focus,.textarea:focus{border-color:rgba(243,182,45,.45);box-shadow:0 0 0 3px rgba(243,182,45,.05)}.starsinput{display:flex;gap:5px}.starbtn{width:38px;height:38px;border:1px solid var(--line);background:#0d0f14;color:#4c5563;border-radius:10px;font-size:16px}.starbtn.active{color:var(--gold);border-color:rgba(243,182,45,.3);background:rgba(243,182,45,.07)}
+.formactions{display:flex;gap:8px;margin-top:16px}.notice{margin-top:13px;color:#657083;font-size:9px;line-height:1.7}.footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:#505a6b;font-size:9px}
+.toast{position:fixed;right:16px;bottom:16px;z-index:100;width:min(350px,calc(100% - 32px));padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#15171d;box-shadow:0 20px 70px #0008;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:none}.toast b{font-size:10px}.toast div{font-size:9px;color:#7e8899;margin-top:3px;line-height:1.5}
+@media(max-width:700px){.hero{padding:60px 0 45px}.hero h1{letter-spacing:-2px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.filters{align-items:stretch;flex-direction:column}.search{width:100%}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.formbox{padding:17px}}
+/* PREMIUM TEXTURED UI */
+body{background:radial-gradient(900px 520px at -8% -10%,rgba(245,184,45,.18),transparent 62%),radial-gradient(700px 500px at 108% 8%,rgba(104,72,255,.15),transparent 60%),radial-gradient(650px 500px at 50% 110%,rgba(0,205,170,.08),transparent 65%),#07080c}
+body:before{background:linear-gradient(120deg,rgba(255,255,255,.018) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.012) 50%,rgba(255,255,255,.012) 75%,transparent 75%);background-size:38px 38px;opacity:.45;animation:tex 18s linear infinite}
+body:after{background-image:radial-gradient(rgba(255,255,255,.2) .7px,transparent .7px);background-size:16px 16px;opacity:.07}
+@keyframes tex{to{background-position:38px 38px}}
+.hero{position:relative}.hero:before{content:"";position:absolute;width:340px;height:340px;left:50%;top:20px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(243,182,45,.12),transparent 68%);animation:glow 5s ease-in-out infinite;z-index:-1}@keyframes glow{50%{transform:translateX(-50%) scale(1.12);opacity:.7}}
+.gold{background-size:200% auto;animation:gold 7s ease infinite}@keyframes gold{50%{background-position:100% 50%}}
+.stat,.review,.formbox{background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.018));box-shadow:inset 0 1px rgba(255,255,255,.045),0 18px 55px rgba(0,0,0,.14)}
+.stat{position:relative;overflow:hidden;transition:.25s}.stat:hover{transform:translateY(-4px);border-color:rgba(243,182,45,.2)}
+.review{position:relative;overflow:hidden;transition:.25s}.review:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 43%,rgba(255,255,255,.04) 50%,transparent 57%);transform:translateX(-120%);transition:.65s;pointer-events:none}.review:hover:after{transform:translateX(120%)}.review:hover{transform:translateY(-5px);border-color:rgba(243,182,45,.2);box-shadow:inset 0 1px rgba(255,255,255,.06),0 25px 65px rgba(0,0,0,.22)}
+.primary,.secondary,.navbtn,.starbtn{transition:.22s}.primary:hover,.secondary:hover,.navbtn:hover{transform:translateY(-2px)}.primary{box-shadow:0 12px 35px rgba(243,182,45,.14)}
+.formbox{overflow:hidden;position:relative}.formbox:before{content:"";position:absolute;right:-130px;top:-130px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(104,72,255,.12),transparent 68%);pointer-events:none}
+.input:hover,.textarea:hover{background:#101219}.input:focus,.textarea:focus{box-shadow:0 0 0 4px rgba(243,182,45,.06),0 10px 35px rgba(0,0,0,.15)}.starbtn:hover{transform:translateY(-2px) scale(1.05)}
+.toast{backdrop-filter:blur(18px);background:linear-gradient(145deg,rgba(25,27,34,.95),rgba(13,15,20,.95))}
+.ui-reveal{opacity:0;transform:translateY(14px);transition:.55s ease}.ui-visible{opacity:1;transform:none}.custom-content{max-width:900px;margin:0 auto 28px;padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015));box-shadow:inset 0 1px rgba(255,255,255,.04),0 20px 55px rgba(0,0,0,.14);overflow:hidden}.custom-content img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:16px}.custom-content a{color:#f3c85b}.hero-image{max-width:min(760px,100%);max-height:420px;object-fit:cover;display:none;margin:28px auto 0;border-radius:22px;border:1px solid var(--line);box-shadow:0 20px 70px rgba(0,0,0,.22)}</style>
+</head>
+<body>
+
+<header class="nav">
+<div class="wrap navin">
+  <div class="brand">
+    <div class="brandmark" id="logo"><span>PP</span></div>
+    <div><div class="brandname" id="brandName">Premium Pasal</div><div class="tag">Premium Subscriptions, Smarter Choice</div></div>
+  </div>
+  <button class="navbtn" onclick="document.getElementById('write').scrollIntoView()">Write a review</button>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<div class="wrap">
+  <span class="eyebrow" id="heroBadge">REAL PEOPLE • REAL EXPERIENCES</span>
+  <h1 id="heroTitle">Your experience is our <span class="gold">premium asset.</span></h1>
+  <p id="heroSubtitle">Read genuine customer feedback and share your own experience with Premium Pasal.</p>
+  <img id="heroImage" class="hero-image" alt="Premium Pasal">
+  <div class="heroactions">
+    <button class="primary" onclick="document.getElementById('write').scrollIntoView({behavior:'smooth'})">Share your experience</button>
+    <button class="secondary" onclick="document.getElementById('reviews').scrollIntoView({behavior:'smooth'})">Explore reviews</button>
+  </div>
+</div>
+</section>
+
+<div class="wrap">
+<section class="stats">
+<div class="stat"><div class="num" id="total">0</div><div class="label">Customer reviews</div></div>
+<div class="stat"><div class="num" id="average">0.0</div><div class="label">Average rating</div></div>
+<div class="stat"><div class="num">★★★★★</div><div class="label">Customer first</div></div>
+</section>
+</div>
+
+<section class="section" id="reviews">
+<div class="wrap">
+<div class="sectionhead"><h2>What customers say</h2><p>Every review is displayed without product categories, so the focus stays on the customer experience.</p></div>
+<div class="filters">
+<input id="search" class="search" placeholder="Search reviews...">
+<div class="ratingfilter">
+<button class="filter active" data-rating="0">All</button>
+<button class="filter" data-rating="5">5★</button>
+<button class="filter" data-rating="4">4★</button>
+<button class="filter" data-rating="3">3★</button>
+</div>
+</div>
+<div class="grid" id="reviewGrid"></div>
+</div>
+</section>
+
+<section class="section" id="write">
+<div class="wrap">
+<div class="sectionhead"><h2>Share your experience</h2><p>Your feedback helps us improve and helps future customers understand the Premium Pasal experience.</p></div>
+
+<div class="formbox">
+<form id="reviewForm">
+<div class="formgrid">
+<div class="field">
+<label>Your name</label>
+<input id="name" class="input" maxlength="60" required placeholder="Enter your name">
+</div>
+<div class="field">
+<label>Email address</label>
+<input id="email" class="input" type="email" maxlength="120" required placeholder="you@example.com">
+</div>
+<div class="field full">
+<label>Your rating</label>
+<div class="starsinput" id="starInput">
+<button type="button" class="starbtn" data-star="1">★</button>
+<button type="button" class="starbtn" data-star="2">★</button>
+<button type="button" class="starbtn" data-star="3">★</button>
+<button type="button" class="starbtn" data-star="4">★</button>
+<button type="button" class="starbtn" data-star="5">★</button>
+</div>
+</div>
+<div class="field full">
+<label>Your review</label>
+<textarea id="message" class="textarea" maxlength="1200" required placeholder="Tell us about your experience..."></textarea>
+</div>
+</div>
+<div class="formactions">
+<button class="primary" id="submitBtn" type="submit">Submit review</button>
+<button class="secondary" type="reset" id="resetBtn">Clear</button>
+</div>
+<div class="notice">By submitting, you confirm that this review reflects your genuine experience. Your email is used only for the review confirmation email.</div>
+</form>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="footer">
+<div class="wrap">© <span id="year"></span> Premium Pasal • Premium Subscriptions, Smarter Choice</div>
+</footer>
+
+<div class="toast" id="toast"><b id="toastTitle">Done</b><div id="toastText"></div></div>
+
+<script>
+/* ================= FIREBASE ================= */
+const firebaseConfig={
+ apiKey:"AIzaSyCt3tRxQnDifJuP7T8y_jKi-HE9x_EAACUA",
+ authDomain:"reviews-pasal-3ca67.firebaseapp.com",
+ databaseURL:"https://reviews-pasal-3ca67-default-rtdb.firebaseio.com",
+ projectId:"reviews-pasal-3ca67",
+ storageBucket:"reviews-pasal-3ca67.firebasestorage.app",
+ messagingSenderId:"276412183686",
+ appId:"1:276412183686:web:7fc085f8df10074d354d07",
+ measurementId:"G-LSGB9YDSQ2"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+
+/* ================= EMAILJS ================= */
+let emailConfig={
+ serviceId:"service_05h05zs",
+ publicKey:"5I7q58665yLoUbtaZ",
+ customerTemplate:"template_0oapxsm",
+ adminTemplate:"template_wwpbyqp",
+ adminEmail:"pasalpremium@gmail.com"
+};
+emailjs.init({publicKey:emailConfig.publicKey});
+
+/* ================= STATE ================= */
+let reviews={};
+let selectedRating=0;
+let ratingFilter=0;
+let settings={};
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+
+function toast(title,text){
+ $("toastTitle").textContent=title;$("toastText").textContent=text;
+ $("toast").classList.add("show");clearTimeout(window.tt);
+ window.tt=setTimeout(()=>$("toast").classList.remove("show"),3500);
+}
+
+function stars(n){n=Math.max(0,Math.min(5,Number(n)||0));return "★".repeat(n)+"☆".repeat(5-n)}
+
+function renderReviews(){
+ const q=$("search").value.trim().toLowerCase();
+ const arr=Object.entries(reviews).map(([id,r])=>({id,...r}))
+ .filter(r=>r.approved!==false)
+ .filter(r=>(!ratingFilter||Number(r.rating)===ratingFilter))
+ .filter(r=>`${r.name||""} ${r.message||""}`.toLowerCase().includes(q))
+ .sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+
+ const all=Object.values(reviews).filter(r=>r.approved!==false);
+ $("total").textContent=all.length;
+ $("average").textContent=all.length?(all.reduce((s,r)=>s+Number(r.rating||0),0)/all.length).toFixed(1):"0.0";
+
+ if(!arr.length){
+   $("reviewGrid").innerHTML='<div class="empty"><strong>No reviews found</strong><small>Try another search or be the first to share your experience.</small></div>';
+   return;
+ }
+ $("reviewGrid").innerHTML=arr.map(r=>{
+   const initial=esc((r.name||"?").charAt(0).toUpperCase());
+   const date=r.date?new Date(r.date).toLocaleDateString():"";
+   return `<article class="review">
+    <div class="rtop"><div class="person"><div class="avatar">${initial}</div><div><div class="name">${esc(r.name||"Customer")}</div><div class="date">${esc(date)}</div></div></div></div>
+    <div class="stars">${stars(r.rating)}</div>
+    <div class="message">“${esc(r.message||"")}”</div>
+    ${r.reply?`<div class="reply"><b>Premium Pasal:</b> ${esc(r.reply)}</div>`:""}
+   </article>`;
+ }).join("");
+}
+
+/* ================= SETTINGS ================= */
+db.ref("settings").on("value",snap=>{
+ settings=snap.val()||{};
+ $("brandName").textContent=settings.brandName||"Premium Pasal";
+ $("heroBadge").textContent=settings.heroBadge||"REAL PEOPLE • REAL EXPERIENCES";
+ $("heroTitle").innerHTML=settings.heroTitle||'Your experience is our <span class="gold">premium asset.</span>';
+ $("heroSubtitle").textContent=settings.heroSubtitle||"Read genuine customer feedback and share your own experience with Premium Pasal.";
+ if(settings.logoUrl){
+   const logoUrl=String(settings.logoUrl).trim();
+   if(/^https?:\/\//i.test(logoUrl)) $("logo").innerHTML=`<img src="${esc(logoUrl)}" alt="Premium Pasal">`;
+ }
+ const heroImage=$("heroImage");
+ if(settings.heroImageUrl && /^https?:\/\//i.test(String(settings.heroImageUrl).trim())){ heroImage.src=String(settings.heroImageUrl).trim(); heroImage.style.display="block"; }
+ else { heroImage.removeAttribute("src"); heroImage.style.display="none"; }
+ const custom=$("customContent");
+ const rawHtml=String(settings.customHtml||"").trim();
+ if(rawHtml){
+   const holder=document.createElement("div"); holder.innerHTML=rawHtml;
+   holder.querySelectorAll("script,style,iframe,object,embed,form,link,meta,base").forEach(n=>n.remove());
+   holder.querySelectorAll("*").forEach(el=>{
+     [...el.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^(javascript|data):/i.test(a.value))el.removeAttribute(a.name);});
+     if(el.tagName.toLowerCase()==="a"){el.setAttribute("rel","noopener noreferrer");if(!/^https?:\/\//i.test(el.getAttribute("href")||""))el.removeAttribute("href");}
+   });
+   custom.innerHTML=holder.innerHTML; custom.style.display=holder.innerHTML.trim()?"block":"none";
+ } else {custom.innerHTML="";custom.style.display="none";}
+ if(settings.emailjs){
+   emailConfig={...emailConfig,...settings.emailjs};
+   if(emailConfig.publicKey) emailjs.init({publicKey:emailConfig.publicKey});
+ }
+});
+
+/* ================= REVIEWS ================= */
+db.ref("reviews").on("value",snap=>{reviews=snap.val()||{};renderReviews()});
+
+$("search").addEventListener("input",renderReviews);
+document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");ratingFilter=Number(b.dataset.rating);renderReviews();
+}));
+
+/* ================= RATING ================= */
+document.querySelectorAll(".starbtn").forEach(b=>b.addEventListener("click",()=>{
+ selectedRating=Number(b.dataset.star);
+ document.querySelectorAll(".starbtn").forEach(x=>x.classList.toggle("active",Number(x.dataset.star)<=selectedRating));
+}));
+
+$("resetBtn").addEventListener("click",()=>{
+ selectedRating=0;
+ document.querySelectorAll(".starbtn").forEach(x=>x.classList.remove("active"));
+});
+
+/* ================= SUBMIT ================= */
+$("reviewForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=$("name").value.trim(),email=$("email").value.trim(),message=$("message").value.trim();
+ if(!selectedRating){toast("Rating required","Please select a star rating.");return}
+ if(!name||!email||!message){toast("Missing information","Please complete all fields.");return}
+
+ const btn=$("submitBtn");btn.disabled=true;btn.textContent="Submitting...";
+
+ const id=db.ref("reviews").push().key;
+ const review={name,email,rating:selectedRating,message,date:new Date().toISOString(),approved:true,reply:""};
+
+ try{
+   await db.ref("reviews/"+id).set(review);
+
+   const templateData={
+     customer_name:name,customer_email:email,rating:selectedRating,rating_stars:stars(selectedRating),
+     review_message:message,message:message,review_page_url:location.href,admin_panel_url:"",
+     to_email:email,admin_email:emailConfig.adminEmail
+   };
+
+   try{
+     await emailjs.send(emailConfig.serviceId,emailConfig.customerTemplate,templateData);
+   }catch(err){console.warn("Customer email failed:",err)}
+
+   try{
+     await emailjs.send(emailConfig.serviceId,emailConfig.adminTemplate,templateData);
+   }catch(err){console.warn("Admin email failed:",err)}
+
+   $("reviewForm").reset();selectedRating=0;
+   document.querySelectorAll(".starbtn").forEach(x=>x.classList.remove("active"));
+   toast("Review submitted","Thank you! Your review has been received.");
+   setTimeout(()=>$("reviews").scrollIntoView({behavior:"smooth"}),500);
+ }catch(err){
+   console.error(err);
+   toast("Submission failed","Please try again in a moment.");
+ }finally{
+   btn.disabled=false;btn.textContent="Submit review";
+ }
+});
+
+$("year").textContent=new Date().getFullYear();
+const uiObserver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('ui-visible');uiObserver.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.stat,.review,.formbox,.sectionhead').forEach(e=>{e.classList.add('ui-reveal');uiObserver.observe(e)});</script>
+</body>
+</html>
